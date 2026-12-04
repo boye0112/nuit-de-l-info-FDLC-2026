@@ -1,0 +1,71 @@
+.capsule-photo{float:right;width:min(240px,36%);margin:0 0 10px 16px;border-radius:12px;background:#fff}
+.capsule{width:min(94vw,880px);max-height:90vh;overflow:auto;background:linear-gradient(160deg,var(--d1,#101828),var(--d2,#1e2a44));color:#fff}
+.capsule-meta{opacity:.8;margin:2px 0 10px}
+.usages{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.usage{display:grid;gap:6px;text-align:left;padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(160deg,var(--d1),var(--d2));color:#fff;cursor:pointer;font:inherit;min-height:120px}
+.usage:hover,.usage:focus-visible{outline:3px solid #ffc857}
+.usage span{opacity:.85;font-size:.92rem}
+.decor{font-style:italic;opacity:.85;margin:8px 0}
+.lecture{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.explication{font-size:.92rem;opacity:.9}
+.blocs{display:grid;gap:10px;margin-top:10px}
+.bloc-c{border-radius:12px;padding:12px 14px;background:rgba(0,0,0,.25);border-left:5px solid #94a3b8}
+.bloc-c.tag-donnee{border-left-color:#4cc9f0}
+.bloc-c.tag-conseil{border-left-color:#ffc857}
+.bloc-c.tag-futur{border-left:5px dashed #c084fc}
+.bloc-c.tag-manquant{border-left:5px dashed #f87171}
+.entete-bloc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.entete-bloc h3{margin:0;font-size:1rem}
+.chip{font-size:.75rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-weight:700}
+.chip.tag-donnee{color:#4cc9f0}.chip.tag-conseil{color:#ffc857}.chip.tag-futur{color:#c084fc}.chip.tag-manquant{color:#f87171}
+.corps{margin:6px 0 0}
+.source{font-size:.8rem;opacity:.7;margin:4px 0 0}
+.pourquoi{font-size:.92rem;margin:6px 0 0;padding:8px;border-radius:8px;background:rgba(255,200,87,.14)}
+.lien-pourquoi{background:none;border:0;color:#ffc857;text-decoration:underline;cursor:pointer;padding:4px 0;font:inherit}
+.widget{display:grid;gap:6px}
+.curseur{width:100%}
+.legende{font-size:.82rem;opacity:.8;margin-top:12px}
+.capsule.contraste{background:#000 !important;color:#fff !important}
+.capsule.contraste .bloc-c{background:#111;border-color:#fff}
+.capsule.grand{font-size:1.18rem}
+.capsule.epuree .decor,.capsule.epuree .legende{display:none}
+.zones{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.zones button{padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer}.zones button[aria-pressed=true]{background:#ffc857;color:#111;border-color:#ffc857}
+
+/* Fiche (capsule) par-dessus la ville : dans le cadre du musée */
+.overlay { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 14px; background: rgba(4, 8, 16, .84); backdrop-filter: blur(2px); }
+.overlay[hidden] { display: none; }
+.overlay .capsule { max-height: calc(100% - 4px); width: min(100%, 880px); border-radius: 16px; border: 2px solid #4a6aa0; box-shadow: 0 10px 0 #070d19; }
+.capsule h2 { font: 700 1.5rem Georgia, serif; margin: .2rem 0; }
+.capsule .badge { display: inline-block; font-size: .78rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid #fff; margin-bottom: 4px; }
+.capsule .bouton { display: inline-block; padding: .45rem .8rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.08); color: inherit; font: inherit; cursor: pointer; }
+.capsule .bouton[aria-pressed="true"] { border-color: #ffc857; color: #ffc857; }
+.capsule .seg { display: inline-flex; border: 1px solid rgba(255,255,255,.4); border-radius: 10px; overflow: hidden; }
+.capsule .seg button { background: transparent; border: 0; color: inherit; padding: .45rem .8rem; cursor: pointer; font: inherit; }
+.capsule .seg button[aria-pressed="true"] { background: #ffc857; color: #111; }
+.capsule .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 12px; }
+.capsule .lien-pourquoi { font: inherit; }
+.capsule .widget label { font-weight: 600; }
+.capsule button:not(.usage):not(.seg button):not(.lien-pourquoi) { background: rgba(255,255,255,.1); color: inherit; border: 1px solid rgba(255,255,255,.5); border-radius: 10px; padding: .4rem .7rem; font: inherit; cursor: pointer; }
+.capsule button:not(.usage):not(.seg button):not(.lien-pourquoi):hover { border-color: #ffc857; }
+
+/* Fiche basique (chaussettes) : texte court, gros boutons, pas de sources ni de réglages experts */
+.capsule.fiche-basique .corps,.capsule.fiche-basique .bloc-c p{font-size:1.06rem;line-height:1.55}
+.capsule.fiche-basique .source,.capsule.fiche-basique .legende,.capsule.fiche-basique .explication,.capsule.fiche-basique .lien-pourquoi,.capsule.fiche-basique .pourquoi,.capsule.fiche-basique .seg{display:none !important}
+.capsule.fiche-basique .blocs{grid-template-columns:1fr}
+.capsule.fiche-basique .widget button{font-size:1.1rem;padding:.75rem 1.1rem;background:#ffc857 !important;color:#111 !important;border-color:#ffc857 !important;font-weight:700}
+/* Fiche technique (vélo) : caractéristiques en tête, blocs détaillés côte à côte */
+.capsule.fiche-technique .blocs{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.capsule.fiche-technique .specs{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.3);font-size:.92rem}
+.capsule.fiche-technique .specs dt{opacity:.75;font-weight:600}
+.capsule.fiche-technique .specs dd{margin:0}
+
+/* Petit écran (téléphone) : le cadre du jeu est trop bas pour la fiche, elle prend tout l'écran */
+@media (max-width: 720px) {
+  .overlay { position: fixed; inset: 0; padding: 10px; }
+  .overlay .capsule { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); width: 100%; }
+}
+
+/* Fiche Décathlon intégrée au jeu : le prototype occupe le cadre */
+.capsule.decathlon-cadre{box-sizing:border-box;width:min(92vw,1040px);height:min(90vh,820px);max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:12px}
+.decathlon-haut{box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.decathlon-iframe{flex:1;min-width:0;box-sizing:border-box;width:100%;border:0;border-radius:10px;background:#fff}

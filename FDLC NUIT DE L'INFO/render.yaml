@@ -1,0 +1,11 @@
+# Déploiement en ligne (Render) : le serveur sert le jeu et relaie la requête IA.
+# La clé ANTHROPIC_API_KEY est saisie dans le tableau de bord Render, jamais dans le dépôt.
+services:
+  - type: web
+    name: musee-casino-2046
+    runtime: node
+    buildCommand: "echo pas de build"
+    startCommand: "node serveur.js"
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false

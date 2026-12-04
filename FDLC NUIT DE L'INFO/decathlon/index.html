@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Description produit caméléon · Défi Smart Description</title>
+  <meta name="description" content="Prototype du défi Smart Description : des fiches produit dont la mise en page change selon le produit, qui s'adaptent au niveau du lecteur et restent accessibles au clavier.">
+  <meta name="theme-color" content="#3643ba">
+  <link rel="icon" href="assets/logo-decathlon.png" type="image/png">
+  <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/donnees.js" defer></script>
+  <script src="js/logique.js" defer></script>
+  <script src="js/acces.js" defer></script>
+  <script src="js/rendu.js" defer></script>
+  <script src="js/fiche-simple.js" defer></script>
+  <script src="js/fiche-technique.js" defer></script>
+  <script src="js/vues.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#principal">Aller au contenu</a>
+
+  <header class="entete">
+    <div class="conteneur entete-ligne">
+      <a class="marque" href="#/">
+        <img src="assets/logo-decathlon.png" width="44" height="44" alt="">
+        <span class="marque-texte">
+          <strong>Description produit caméléon</strong>
+          <small>Prototype du défi Smart Description</small>
+        </span>
+      </a>
+      <nav class="navigation" aria-label="Principale">
+        <a href="#/">Produits</a>
+        <a href="#/conseil">Me conseiller</a>
+        <button type="button" class="bouton-discret" id="ouvrir-acces" aria-haspopup="dialog">Affichage</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="principal" tabindex="-1">
+    <div id="app" class="conteneur">
+      <p class="chargement">Chargement de la page…</p>
+    </div>
+  </main>
+
+  <div id="annonces" class="sr-only" role="status" aria-live="polite"></div>
+
+  <dialog id="panneau-acces" aria-labelledby="titre-acces">
+    <form method="dialog" class="panneau-acces">
+      <h2 id="titre-acces">Affichage et accessibilité</h2>
+      <fieldset class="groupe-champs">
+        <legend>Taille du texte</legend>
+        <label class="option"><input type="radio" name="taille" value="1"> Normale</label>
+        <label class="option"><input type="radio" name="taille" value="2"> Grande</label>
+        <label class="option"><input type="radio" name="taille" value="3"> Très grande</label>
+      </fieldset>
+      <label class="option"><input type="checkbox" name="contraste"> Contraste renforcé</label>
+      <label class="option"><input type="checkbox" name="lisible"> Police et espacements pour la lecture</label>
+      <label class="option"><input type="checkbox" name="epuree"> Lecture épurée : moins d'informations à l'écran</label>
+      <label class="champ-select">Animations
+        <select name="mouvement">
+          <option value="systeme">Selon le système</option>
+          <option value="reduit">Réduites</option>
+        </select>
+      </label>
+      <p class="aide">Ces réglages sont mémorisés sur cet appareil. La synthèse vocale se lance avec le bouton « Écouter la fiche » d'une fiche produit.</p>
+      <div class="actions-dialogue">
+        <button type="submit" class="bouton">Fermer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="pied">
+    <div class="conteneur">
+      <p>Prototype de défi : pas de compte, pas de commande, pas de paiement. Les informations viennent des fichiers velo.json et chaussettes.json fournis avec le défi.</p>
+    </div>
+  </footer>
+</body>
+</html>

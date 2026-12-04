@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Une nuit au Casino · MUSEUM 2046</title>
+<!-- three.js r150 (licence MIT) copié en local : marche sans internet -->
+<script src="js/vendor/three.min.js"></script>
+<link rel="stylesheet" href="css/v2-ui.css" />
+<link rel="stylesheet" href="css/capsule.css" />
+<style>
+  :root { --gold: #ffd166; --froid: #bfe6f5; --texte: #e6edf5; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: radial-gradient(ellipse at center, #18202b 0%, #070a0f 70%);
+    color: var(--texte); font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  #wrap {
+    position: relative; width: min(1100px, 96vw); aspect-ratio: 16 / 10; max-height: 86vh; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(191, 230, 245, .18), 0 30px 80px rgba(0, 0, 0, .7);
+  }
+  #monde { position: absolute; inset: 0; }
+  #monde canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  #hud {
+    position: absolute; top: 14px; left: 14px; right: 14px; z-index: 2;
+    display: flex; justify-content: space-between; pointer-events: none; font-size: 14px;
+  }
+  .pill {
+    position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 6px;
+    background: rgba(10, 14, 20, .6); backdrop-filter: blur(4px);
+    border: 1px solid rgba(191, 230, 245, .12);
+    font-size: 13px;
+  }
+  #cardsPill { position: absolute; left: 14px; bottom: 14px; z-index: 2; pointer-events: none; padding: 4px 10px; font-size: 12px; }
+  .coin {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3c4, #e8c56a 40%, #a07a1c);
+  }
+  #tokens { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bump { animation: bump .45s ease; }
+  @keyframes bump { 30% { transform: scale(1.12); } }
+  .gain {
+    position: absolute; left: 30px; top: 100%; color: var(--gold); font-weight: 700;
+    text-shadow: 0 1px 4px #000; animation: gain 1.1s ease-out forwards;
+  }
+  @keyframes gain { from { transform: translateY(-4px); opacity: 1; } to { transform: translateY(18px); opacity: 0; } }
+  #bar { width: 120px; height: 6px; background: rgba(255, 255, 255, .12); border-radius: 4px; overflow: hidden; }
+  #barFill { height: 100%; width: 0; transition: width .5s ease; background: linear-gradient(90deg, #7fb6cc, var(--froid)); }
+  /* Mini-carte : la ville vue de dessus */
+  #minimap { position: absolute; right: 14px; top: 60px; width: 220px; height: 150px; border-radius: 6px; border: 1px solid rgba(191, 230, 245, .16); pointer-events: none; opacity: .95; }
+  #toast {
+    position: absolute; top: 64px; left: 50%; z-index: 4; pointer-events: none; max-width: 80%;
+    transform: translate(-50%, -6px); opacity: 0; transition: opacity .25s, transform .25s;
+    padding: 8px 14px; border-radius: 8px; text-align: center; color: var(--texte); font-size: 15px;
+    background: rgba(10, 14, 20, .9); border: 1px solid rgba(191, 230, 245, .3); box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* Bulle « E : action » au-dessus du visiteur */
+  #bulle {
+    position: absolute; z-index: 3; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+    display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 8px; font-size: 13px;
+    background: rgba(10, 14, 20, .86); border: 1px solid rgba(191, 230, 245, .2);
+  }
+  #bulle[hidden] { display: none; }
+  #bulle kbd { background: var(--froid); color: #0b1016; border-radius: 4px; padding: 1px 6px; font: 700 12px system-ui; }
+  /* Bandeau du tirage de cartes */
+  #tirage { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3; text-align: center; pointer-events: none; }
+  #tirage[hidden] { display: none; }
+  #tirageTitre { font: 600 18px Georgia, serif; padding: 6px 16px; border-radius: 999px; background: rgba(10, 14, 20, .88); border: 1px solid rgba(191, 230, 245, .3); }
+  #tirageAide { margin-top: 6px; font-size: 12.5px; color: #b8c6d4; }
+  /* Fondu entre les salles */
+  #fondu { position: absolute; inset: 0; z-index: 5; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+  #fondu.on { opacity: 1; }
+  #help { font-size: 12.5px; color: #8fa0b2; text-align: center; max-width: min(1100px, 96vw); margin: 0; }
+  #help summary { cursor: pointer; list-style: none; display: inline-block; padding: 3px 12px; border-radius: 6px; border: 1px solid rgba(191, 230, 245, .14); color: #b8c6d4; }
+  #help summary::-webkit-details-marker { display: none; }
+  #help[open] summary { margin-bottom: 8px; }
+  #help p { margin: 0; line-height: 1.7; }
+  #help kbd {
+    display: inline-block; min-width: 14px; padding: 1px 6px; border-radius: 4px; text-align: center;
+    background: #232c38; color: #fff; font: 600 12px system-ui; box-shadow: 0 2px 0 #0d1117;
+  }
+  /* Cartel : tons froids plutôt que dorés */
+  #exhibitModal { --gold: #cfe6f0; }
+  .exm-btn.primary { background: linear-gradient(180deg, #e2f2f8, #a9d3e2); border-color: #eef8fc; color: #0d1720; }
+  /* Page d'accueil (par-dessus la rue en 3D qui tourne lentement) */
+  #accueil {
+    position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(13, 8, 13, .25) 0%, rgba(13, 8, 13, .78) 75%);
+    transition: opacity .7s ease, visibility .7s;
+  }
+  #accueil.parti { opacity: 0; visibility: hidden; }
+  .accueil-carte {
+    text-align: center; padding: 30px 44px 26px; border-radius: 22px; max-width: 520px;
+    background: rgba(20, 10, 24, .82); backdrop-filter: blur(6px);
+    border: 3px solid #d4af37; box-shadow: 0 0 0 1px rgba(255, 227, 163, .25) inset, 0 0 50px rgba(229, 57, 53, .25), 0 30px 70px rgba(0, 0, 0, .6);
+  }
+  .accueil-sur { font: 700 12px system-ui; letter-spacing: .32em; color: #f5c869; }
+  .accueil-carte h1 {
+    margin: 10px 0 6px; font: italic 900 44px Georgia, serif; color: #fff0f0;
+    text-shadow: 0 0 18px rgba(229, 57, 53, .8), 0 0 4px rgba(255, 255, 255, .6);
+  }
+  .accueil-carte p { margin: 6px 0; color: #e6d7d0; font-size: 15px; line-height: 1.45; }
+  #commencer {
+    margin-top: 18px; padding: 13px 30px; border-radius: 999px; cursor: pointer;
+    font: 700 17px Georgia, serif; color: #2a0a0e;
+    background: linear-gradient(180deg, #f5c869, #d4af37 55%, #9c7a12); border: 2px solid #ffe3a3;
+    box-shadow: 0 0 24px rgba(245, 200, 105, .55); transition: box-shadow .2s, transform .2s, filter .2s;
+  }
+  #commencer:hover, #commencer:focus-visible { filter: brightness(1.1); box-shadow: 0 0 38px rgba(245, 200, 105, .9); transform: translateY(-1px); outline: none; }
+  .accueil-aide { margin-top: 14px; font-size: 12.5px; color: #b59e9e; }
+  .accueil-aide kbd { background: #2a182e; border: 1px solid rgba(212, 175, 55, .4); border-radius: 4px; padding: 0 5px; font: 600 11px system-ui; color: #f5ebe6; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="monde"></div>
+  <div id="hud">
+    <div class="pill" id="tokensPill"><span class="coin" aria-hidden="true"></span><span><span id="tokens">0</span> jetons</span></div>
+    <div class="pill" id="buffPill" hidden role="status" aria-live="polite"></div>
+    <div class="pill">Progression <strong id="progText">0 / 4</strong><div id="bar"><div id="barFill"></div></div></div>
+  </div>
+  <div class="pill" id="cardsPill" title="Cartes d'accès obtenues"><span class="hud-label">Cartes</span><div id="hudCards" class="hud-cards"></div></div>
+  <canvas id="minimap" width="220" height="150" aria-hidden="true"></canvas>
+  <div id="bulle" hidden><kbd>E</kbd><span id="bulleTxt"></span></div>
+  <div id="tirage" hidden><div id="tirageTitre"></div><div id="tirageAide"></div></div>
+  <section id="equipement" hidden role="dialog" aria-modal="true" aria-labelledby="equipTitre">
+    <h2 id="equipTitre">Avant de monter sur le vélo</h2>
+    <fieldset>
+      <legend>Casque (obligatoire)</legend>
+      <div id="equipCasques" class="equip-choix"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Accessoire à l'arrière (facultatif)</legend>
+      <div id="equipArriere" class="equip-choix"></div>
+      <p class="equip-note">L'enfant est installé avec le siège ou la remorque. Casques et accessoires ajoutés par le musée : leur fiche technique n'est pas dans le fichier produit.</p>
+    </fieldset>
+    <div class="equip-actions">
+      <button id="equipAnnuler" type="button">Annuler (Échap)</button>
+      <button id="equipValider" type="button" disabled>Monter sur le vélo</button>
+    </div>
+  </section>
+
+  <section id="roulette" hidden role="dialog" aria-modal="false" aria-labelledby="rouletteTitre">
+    <h3 id="rouletteTitre">Roulette du casino</h3>
+    <p id="rouletteRegle"></p>
+    <p id="rouletteCompte" class="roulette-compte"></p>
+    <p id="rouletteRes" class="roulette-res" aria-live="polite"></p>
+    <div class="roulette-actions">
+      <button type="button" id="rouletteLancer">Lancer la bille (E)</button>
+      <button type="button" id="rouletteFermer">Quitter la table (Échap)</button>
+    </div>
+  </section>
+
+  <!-- Cartel d'un tableau -->
+  <div id="exhibitModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="exm-card" id="exmCard">
+      <button class="exm-close" id="exmClose" type="button" aria-label="Fermer">✕</button>
+      <div class="exm-head">
+        <span class="exm-theme" id="exmTheme">Thème</span>
+        <span class="exm-badge" id="exmBadge">Tableau 1 / 3</span>
+      </div>
+      <figure class="exm-art-wrap">
+        <canvas id="exmArtCanvas" width="320" height="240"></canvas>
+      </figure>
+      <div class="exm-body">
+        <h2 class="exm-title" id="exmTitle">Titre</h2>
+        <div class="exm-meta" id="exmMeta">Date · Inventeurs</div>
+        <p class="exm-fact" id="exmFact"></p>
+        <div class="exm-texte" id="exmTexte"></div>
+        <div class="exm-impact" id="exmImpact"></div>
+        <div class="exm-outils">
+          <button type="button" class="exm-btn" id="exmEcouter">▶ Écouter</button>
+          <button type="button" class="exm-btn" id="exmTesterBtn" hidden></button>
+        </div>
+        <div class="exm-test" id="exmTest" hidden>
+          <div class="exm-test-titre" id="exmTestTitre"></div>
+          <div id="exmCurseurs"></div>
+          <p class="exm-test-res" id="exmTestRes"></p>
+        </div>
+        <div class="exm-nav">
+          <button type="button" class="exm-btn" id="exmPrev">‹ Précédent</button>
+          <button type="button" class="exm-btn primary" id="exmDone">Continuer la visite (E)</button>
+          <button type="button" class="exm-btn" id="exmNext">Suivant ›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mur des classements de la Nuit de l'Info (hall des défis) -->
+  <div id="nuitModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="nuitTitre">
+    <div class="nuit-card">
+      <button class="exm-close" type="button" aria-label="Fermer" onclick="fermerNuit()">✕</button>
+      <div class="nuit-entete">
+        <h2 id="nuitTitre" class="nuit-titre"></h2>
+        <p id="nuitSous" class="nuit-sous-titre"></p>
+      </div>
+      <div id="nuitListe" class="nuit-corps-liste"></div>
+      <div class="nuit-bas"><span>Échap pour fermer</span><button type="button" class="exm-btn primary" onclick="fermerNuit()">Fermer</button></div>
+    </div>
+  </div>
+
+  <!-- Fiche : capsule temporelle (chaussettes, vélo gravel) -->
+  <section id="capsule" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Fiche produit">
+    <div class="panneau capsule" id="capsule-panneau"></div>
+  </section>
+
+  <!-- Page d'accueil -->
+  <div id="accueil" role="dialog" aria-labelledby="accueilTitre">
+    <div class="accueil-carte">
+      <div class="accueil-sur">MUSEUM 2046 · NUIT DE L'INFO</div>
+      <h1 id="accueilTitre">Une nuit au Casino</h1>
+      <p class="accueil-brief">Que s'est-il passé entre 2006 et 2046 ? Inventions, découvertes et innovations nées d'inventeurs un peu fous, de concours comme le Lépine, de collectifs passionnés, d'équipes engagées ou de hasards heureux.</p>
+      <p class="accueil-brief">Tirez vos cartes auprès du croupier : chacune ouvre une salle.</p>
+      <button id="commencer" type="button">♦ Commencer la visite ♦</button>
+      <div class="accueil-aide">Marcher <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> · Caméra : glisser la souris · Agir <kbd>E</kbd></div>
+    </div>
+  </div>
+
+  <div id="fondu"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</div>
+<details id="help">
+  <summary>Commandes</summary>
+  <p>Entrer au casino : clic sur la plaque dorée ou <kbd>E</kbd> devant la porte ·
+  Marcher : <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches · Courir : <kbd>Maj</kbd> ·
+  Tourner la caméra : glisser la souris · Zoom : molette · Agir : <kbd>E</kbd> (portes, stand, voiture, vélo) ·
+  Cartes : clic ou <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · Sortir / fermer : <kbd>Échap</kbd></p>
+</details>
+
+<!-- Données et état (modifiables sans toucher au moteur) -->
+<script src="js/contenu.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/produits.js"></script>
+<script src="js/etat.js"></script>
+<!-- Dessins en code : icônes, objets exposés (ART), textures -->
+<script src="js/dessins.js"></script>
+<script src="js/textures3d.js"></script>
+<!-- Moteur 3D et niveaux -->
+<script src="js/personnages3d.js"></script>
+<script src="js/moteur3d.js"></script>
+<script src="js/decor3d.js"></script>
+<script src="js/rue3d.js"></script>
+<script src="js/marques.js"></script>
+<script src="js/ville3d.js"></script>
+<script src="js/equipement.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/plaza3d.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/roulette.js"></script>
+<script src="js/salle3d.js"></script>
+<script src="js/hall3d.js"></script>
+<script src="js/capsule.js"></script>
+<script src="js/finale.js"></script>
+<div id="flashFin" aria-hidden="true"></div>
+<div id="noirFin" aria-hidden="true"></div>
+<div id="generique" hidden role="dialog" aria-modal="true" aria-labelledby="genTitre">
+  <div class="gen-contenu">
+    <p class="gen-titre" id="genTitre">Musée 2046 · Une nuit au Casino</p>
+    <h2>Réalisé par Mathieu Parisot, Boyecheick KEITA, Antonio BOUTROS, Josue MER, Nawfel LARBI, Mohamed BETKA.</h2>
+    <h2>Avec la participation de une touche d'IA</h2>
+    <h2>Remerciements Mr DELBOT, La miage de nanterre</h2>
+    <p class="gen-sous">Merci d'avoir visité le musée.</p>
+    <button id="genRetour" type="button">Retour au hall (Entrée)</button>
+  </div>
+</div>
+
+<script>
+  // Chaque lancement repart de zéro (voir etat.js) et commence par la page d'accueil,
+  // devant la rue du casino filmée par une caméra qui tourne lentement.
+  allerRue(null);
+  niveau.intro.actif = true;
+  joueur.bloque = true;
+  $("hud").style.visibility = $("cardsPill").style.visibility = $("minimap").style.visibility = "hidden";
+  requestAnimationFrame(boucle);
+  const bouton = $("commencer");
+  bouton.focus();
+  bouton.addEventListener("click", () => {
+    $("accueil").classList.add("parti");
+    $("hud").style.visibility = $("cardsPill").style.visibility = $("minimap").style.visibility = "";
+    niveau.intro.actif = false;
+    cine = null;
+    cam.yaw = joueur.ang + Math.PI; cam.init = false;
+    joueur.bloque = false;
+    bouton.blur();
+    say("Traversez la rue jusqu'au casino, puis cliquez sur la plaque dorée de la porte (ou E devant la porte).", 5000);
+  });
+</script>
+</body>
+</html>
